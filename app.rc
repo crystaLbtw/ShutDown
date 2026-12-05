@@ -1,0 +1,31 @@
+1 ICON "app.ico"
+1 24 "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION 2,1,0,0
+PRODUCTVERSION 2,1,0,0
+FILEFLAGSMASK 0x3f
+FILEFLAGS 0x0
+FILEOS 0x40004
+FILETYPE 0x1
+FILESUBTYPE 0x0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041804b0"
+    BEGIN
+      VALUE "CompanyName", "crystaL"
+      VALUE "FileDescription", "ShutDown - programare oprire PC"
+      VALUE "FileVersion", "2.1.0.0"
+      VALUE "InternalName", "ShutDown"
+      VALUE "LegalCopyright", "crystaL"
+      VALUE "OriginalFilename", "ShutDown.exe"
+      VALUE "ProductName", "ShutDown"
+      VALUE "ProductVersion", "2.1.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0418, 1200
+  END
+END
