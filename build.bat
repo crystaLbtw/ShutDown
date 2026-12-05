@@ -5,5 +5,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Gata: ShutDown.exe
+echo Done: ShutDown.exe
 pause

@@ -1,68 +1,66 @@
 # ShutDown
 
-Program portabil pentru Windows 10/11 care programează oprirea sau repornirea calculatorului. Are interfață grafică și e un singur `.exe`, fără instalare.
+A portable Windows 10/11 app for scheduling a PC shutdown or restart. It has a graphical UI and is a single `.exe` with no installer.
 
-*Portable Windows 10/11 app to schedule a PC shutdown or restart. UI in Romanian, Russian and English.*
+**Download:** [ShutDown.exe from Releases](https://github.com/crystaLbtw/ShutDown/releases/latest). Just run it, nothing to install.
 
-**Descărcare:** [ShutDown.exe din Releases](https://github.com/crystaLbtw/ShutDown/releases/latest). Îl pornești direct, fără instalare.
+The original console version (C++, Code::Blocks) is in the [`legacy/`](legacy/) folder.
 
-Versiunea originală de consolă (C++, Code::Blocks) e în folderul [`legacy/`](legacy/).
+## Features
 
-## Ce face
+- **Shut down** or **Restart**
+- **After** X hours and Y minutes, or **At** a set time HH:MM (if that time has already passed today, the next day is used)
+- Quick buttons: 30 min, 1 hour, 2 hours, 3 hours (they schedule right away)
+- **Cancel shutdown**: same as `shutdown /a`. It also cancels a shutdown scheduled from anywhere else, such as a `.bat` file.
+- Large countdown over the moon and in the window title
+- You can close the app and the shutdown stays scheduled in Windows. Reopen the app and the countdown comes back.
+- **Language**: Romanian / Russian / English
+- **Theme**: dark or light (moon/sun button)
+- **Background**: blood-moon image, toggled with the picture button
 
-- **Oprire** sau **Repornire**
-- **Peste** X ore și Y minute, sau **La ora** HH:MM (dacă ora a trecut deja, se ia ziua următoare)
-- Butoane rapide: 30 min, 1 oră, 2 ore, 3 ore (programează imediat)
-- **Anulează oprirea**: echivalent cu `shutdown /a`. Anulează și o oprire programată din altă parte, de exemplu din `1h.bat`.
-- Numărătoare inversă mare peste lună și în titlul ferestrei
-- Poți închide programul și oprirea rămâne programată în Windows. La redeschidere, numărătoarea apare din nou.
-- **Limbă**: RO / RU / EN
-- **Temă**: întunecată sau luminoasă (butonul cu luna/soarele)
-- **Fundal**: imaginea cu luna sângerie, pe care o pornești sau o oprești din butonul cu imaginea
+Controls: the mouse wheel over hours/minutes changes the value. Holding `+` or `−` repeats the change. `Enter` schedules, `Esc` closes the window.
 
-Comenzi: rotița mouse-ului peste ore/minute schimbă valoarea. Dacă ții apăsat pe `+` sau `−`, valoarea se schimbă repetat. `Enter` programează, `Esc` închide fereastra.
+Under the hood it calls the built-in Windows `shutdown.exe` (`/s` or `/r` with `/t`).
 
-În spate se folosește `shutdown.exe` din Windows (`/s` sau `/r` cu `/t`), la fel ca în fișierele `.bat`.
+## Files the app creates
 
-## Fișiere create de program
+- `ShutDown.ini` next to the exe (language, theme, background). If that folder isn't writable, it goes to `%APPDATA%\ShutDown\`.
+- `%TEMP%\ShutDown_crystaL.state`: the scheduled time, so the countdown can come back after reopening.
 
-- `ShutDown.ini` lângă exe (limba, tema, fundalul). Dacă folderul nu permite scrierea, fișierul ajunge în `%APPDATA%\ShutDown\`.
-- `%TEMP%\ShutDown_crystaL.state`: ora programată, ca numărătoarea să reapară după redeschidere.
+Nothing is written to the registry.
 
-Programul nu scrie nimic în registru.
+## Building
 
-## Compilare
+You only need Go 1.24+ (https://go.dev/dl/). The resources (icon, manifest, version info) are precompiled in `rsrc_windows_amd64.syso`. The background (`assets/bg.jpg`) is embedded into the exe with `go:embed`.
 
-Ai nevoie doar de Go 1.24+ (https://go.dev/dl/). Resursele (iconița, manifestul, informațiile de versiune) sunt deja compilate în `rsrc_windows_amd64.syso`, iar fundalul (`assets/bg.jpg`) e inclus în exe prin `go:embed`.
-
-Pe Windows:
+On Windows:
 
 ```
 build.bat
 ```
 
-Pe Linux/macOS (cross-compile):
+On Linux/macOS (cross-compile):
 
 ```
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ShutDown.exe .
 ```
 
-Dacă modifici `app.ico`, `app.manifest` sau `app.rc`, refaci `.syso` cu:
+If you change `app.ico`, `app.manifest` or `app.rc`, rebuild the `.syso` with:
 
 ```
 llvm-windres --target=pe-x86-64 -i app.rc -O coff -o rsrc_windows_amd64.syso
 ```
 
-## Structura codului
+## Code layout
 
-| Fișier | Rol |
+| File | Purpose |
 |---|---|
-| `main.go` | fereastra, mouse/tastatură, logica de programare/anulare (`shutdown.exe`) |
-| `ui.go` | layout, teme, desenarea controalelor |
-| `render.go` | desenare proprie pe un DIB (forme anti-aliased, umbre de text, scalarea fundalului) |
-| `i18n.go` | textele RO / RU / EN |
-| `settings.go` | `ShutDown.ini` și starea opririi programate |
-| `winapi.go` | apelurile Win32 (user32, gdi32, dwmapi) |
-| `assets/bg.jpg` | fundalul, decupat pe centrul lunii |
-| `app.manifest` | DPI per monitor, fără drepturi de admin |
-| `app.rc`, `app.ico`, `make_icon.py` | iconița și informațiile de versiune |
+| `main.go` | window, mouse/keyboard input, scheduling and cancelling (`shutdown.exe`) |
+| `ui.go` | layout, themes, drawing the controls |
+| `render.go` | custom rendering on a DIB (anti-aliased shapes, text shadows, background scaling) |
+| `i18n.go` | RO / RU / EN strings |
+| `settings.go` | `ShutDown.ini` and the scheduled-shutdown state |
+| `winapi.go` | Win32 calls (user32, gdi32, dwmapi) |
+| `assets/bg.jpg` | background, cropped around the moon |
+| `app.manifest` | per-monitor DPI, no admin rights |
+| `app.rc`, `app.ico`, `make_icon.py` | icon and version info |
